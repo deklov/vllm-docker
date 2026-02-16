@@ -1,0 +1,28 @@
+services:
+  vllm:
+    build:
+      context: .
+      dockerfile: Dockerfile.rtx5070
+    image: vllm-rtx5070:latest
+    container_name: vllm
+    runtime: nvidia
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - vllm-models:/root/.cache/huggingface
+    ipc: host
+    shm_size: '16gb'
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+      - NVIDIA_VISIBLE_DEVICES=all
+      - VLLM_USE_V1=0
+      - HUGGING_FACE_HUB_TOKEN=${HF_TOKEN:-}
+    command:
+      - --model=microsoft/phi-2
+      - --host=0.0.0.0
+      - --port=8000
+      - --gpu-memory-utilization=0.9
+
+volumes:
+  vllm-models:
+    name: vllm-models

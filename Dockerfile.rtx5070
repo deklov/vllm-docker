@@ -1,0 +1,48 @@
+# Dockerfile for vLLM on RTX 5070 (Blackwell Architecture)
+# Matches working Ubuntu installation
+
+FROM nvidia/cuda:12.6.0-runtime-ubuntu24.04
+
+# Set environment variables - V1 engine disabled for compatibility
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    HF_HOME=/root/.cache/huggingface \
+    VLLM_WORKER_MULTIPROC_METHOD=spawn \
+    VLLM_USE_V1=0
+
+# Install Python 3 and dependencies including build tools for Triton
+RUN apt-get update -y && \
+    apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    python3-venv \
+    python3-dev \
+    git \
+    curl \
+    gcc \
+    g++ \
+    build-essential \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install PyTorch 2.9.1 with CUDA 12.8 support (exact working version)
+RUN python3 -m pip install --no-cache-dir --break-system-packages \
+    torch==2.9.1 \
+    torchvision==0.24.1 \
+    torchaudio==2.9.1 \
+    --index-url https://download.pytorch.org/whl/cu128
+
+# Install vLLM 0.15.1 (exact working version)
+RUN python3 -m pip install --no-cache-dir --break-system-packages vllm==0.15.1
+
+# Create cache directory
+RUN mkdir -p /root/.cache/huggingface
+
+# Set working directory
+WORKDIR /workspace
+
+# Expose API port
+EXPOSE 8000
+
+# Default entrypoint
+ENTRYPOINT ["python3", "-m", "vllm.entrypoints.openai.api_server"]
