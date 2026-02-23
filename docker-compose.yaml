@@ -26,6 +26,18 @@ services:
       - --quantization=awq
       - --max-model-len=16384
 
+  wireguard:
+    image: linuxserver/wireguard:latest
+    container_name: wireguard-client
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    volumes:
+      - ./wireguard/wg0.conf:/config/wg_confs/wg0.conf
+      - /lib/modules:/lib/modules:ro
+    network_mode: host
+    restart: unless-stopped
+
 volumes:
   vllm-models:
     name: vllm-models
