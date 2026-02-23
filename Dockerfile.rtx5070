@@ -7,8 +7,7 @@ FROM nvidia/cuda:12.6.0-runtime-ubuntu24.04
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     HF_HOME=/root/.cache/huggingface \
-    VLLM_WORKER_MULTIPROC_METHOD=spawn \
-    VLLM_USE_V1=0
+    VLLM_WORKER_MULTIPROC_METHOD=spawn
 
 # Install Python 3 and dependencies including build tools for Triton
 RUN apt-get update -y && \
